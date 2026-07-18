@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cellular Life Simulator</title>
+  <style>
+    /* Global Styles */
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background-color: #0d1b2a;
+      color: #ffffff;
+      line-height: 1.6;
+    }
+    a {
+      color: #1f7a8c;
+      text-decoration: none;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      color: #ffffff;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .section {
+      margin-bottom: 40px;
+    }
+    /* Button and Slider Styles */
+    .controls {
+      margin-top: 20px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin-top: 5px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1b263b;
+      outline: none;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: #1f7a8c;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      background: #1f7a8c;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+    .parameter-value {
+      margin-left: 10px;
+      font-weight: bold;
+    }
+    .button {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #1f7a8c;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background-color 0.2s ease;
+    }
+    .button:hover, .button:focus {
+      background-color: #3aafa9;
+      outline: none;
+    }
+    /* Diagram Section */
+    .diagram-container {
+      background-color: #1b263b;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+    }
+
+    /* Accessibility Improvements */
+    input[type=range]:focus {
+      opacity: 1;
+      box-shadow: 0 0 3px 1px #1f7a8c;
+    }
+    .button:focus {
+      box-shadow: 0 0 3px 1px #1f7a8c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Cellular Life Simulator</h1>
+      <p>An interactive research article exploring the fascinating world of cellular automata and artificial life.</p>
+    </header>
+
+    <section class="section">
+      <h2>Introduction</h2>
+      <p>Cellular automata are mathematical models that simulate the behavior of cells on a grid. Each cell follows a set of simple rules to determine its state based on its neighbors. Despite their simplicity, cellular automata can exhibit surprisingly complex and lifelike behavior.</p>
+    </section>
+
+    <section class="section">
+      <h2>Interactive Simulation</h2>
+      <p>Use the controls below to adjust the parameters of the simulation and explore how they affect the behavior of the cells.</p>
+      <div class="diagram-container">
+        <svg id="diagram" width="800" height="400" aria-label="Cellular Automaton Diagram"></svg>
+      </div>
+
+      <div class="controls">
+        <label for="grid-size">Grid Size: <span id="grid-size-value">50</span></label>
+        <input type="range" id="grid-size" min="10" max="100" step="5" value="50" aria-label="Adjust Grid Size">
+
+        <label for="speed">Simulation Speed: <span id="speed-value">1.0</span></label>
+        <input type="range" id="speed" min="0.1" max="5" step="0.1" value="1.0" aria-label="Adjust Simulation Speed">
+
+        <button class="button" id="run-simulation">Run Simulation</button>
+        <button class="button" id="stop-simulation">Stop Simulation</button>
+        <p id="simulation-status" style="margin-top: 10px; font-style: italic; color: #1f7a8c;">Simulation stopped</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Conclusion</h2>
+      <p>Cellular automata provide a unique window into the emergence of complexity from simple rules. We hope this interactive experience inspires you to explore the potential of artificial life further!</p>
+    </section>
+
+    <footer>
+      <p>© 2023 Cellular Life Simulator | Designed with care to showcase the beauty of artificial life.</p>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.4/d3.min.js"></script>
+  <script src="diagram.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const gridSizeInput = document.getElementById('grid-size');
+      const speedInput = document.getElementById('speed');
+      const gridSizeValue = document.getElementById('grid-size-value');
+      const speedValue = document.getElementById('speed-value');
+      const runButton = document.getElementById('run-simulation');
+      const stopButton = document.getElementById('stop-simulation');
+      const simulationStatus = document.getElementById('simulation-status');
+
+      const state = {
+        gridSize: +gridSizeInput.value,
+        speed: +speedInput.value,
+      };
+
+      // Update sliders with live values
+      gridSizeInput.addEventListener('input', (e) => {
+        state.gridSize = +e.target.value;
+        gridSizeValue.textContent = state.gridSize;
+        updateDiagram(state);
+      });
+
+      speedInput.addEventListener('input', (e) => {
+        state.speed = +e.target.value;
+        speedValue.textContent = state.speed.toFixed(1);
+      });
+
+      // Run simulation button
+      runButton.addEventListener('click', () => {
+        simulationStatus.textContent = "Simulation running...";
+        runSimulation(state);
+      });
+
+      // Stop simulation button
+      stopButton.addEventListener('click', () => {
+        simulationStatus.textContent = "Simulation stopped";
+        stopSimulation();
+      });
+
+      // Initialize the diagram
+      initializeDiagram(state);
+    });
+  </script>
+</body>
+</html>
